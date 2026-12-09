@@ -513,6 +513,10 @@ code {
 .prow h2 {
   font-size: clamp(20px, 2.4vw, 28px);
 }
+.prow .tag {
+  align-self: center;
+  line-height: 1.3;
+}
 .pct {
   font-size: 13px;
   font-weight: 700;
