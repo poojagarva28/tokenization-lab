@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tokenization Lab</title>
+    <meta
+      name="claude:search"
+      content="An interactive tokenization and text-normalization lab. Type a sentence or pick a preset and watch it travel down one line of stops grouped as Clean (character filters), Split (tokenizer) and Reshape (token filters such as lowercasing, stemming, stopwords, accent folding and synonyms), each stop switchable on or off, while a sticky panel on the left holds the sentence and the final tokens. A Play scroll story button opens a full-screen popup that writes each new version of the sentence under the previous one as you scroll or press Next, with removed text struck through and changes highlighted, so the whole history stays visible. A search test shows why queries need the same analysis, and 34 technique cards apply each method to your sentence. Bold neo-brutalist style with cobalt, tangerine, yellow and mint, like an Elasticsearch analyzer playground."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="logo" href="#top">Tokenization<span>Lab</span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#line">Pipeline</a><a href="#search">Search test</a
+        ><a href="#learn">Techniques</a>
+      </nav>
+    </header>
+
+    <main class="in" id="top">
+      <div class="ttl">
+        <span class="rule" aria-hidden="true"></span>
+        <div>
+          <h1>Text in, tokens out</h1>
+          <p>
+            Type a sentence and watch it travel down the line. Every stop shows
+            what it changed, and you can switch any stop on or off.
+          </p>
+        </div>
+      </div>
+
+      <div class="lay">
+        <div class="right">
+          <div class="storybar">
+            <button class="btn pri" id="openStory" type="button">
+              ▶ PLAY SCROLL STORY</button
+            ><span
+              >Watch every version of your sentence appear, step by step, in a
+              full-screen view.</span
+            >
+          </div>
+          <section aria-label="Pipeline" id="line" class="line">
+            <div class="legend" aria-hidden="true">
+              Key
+              <span class="tk c"><span class="o">RUNNING</span>running</span
+              >changed <span class="tk r">the</span>removed
+              <span class="tk a">+notebook</span>added
+            </div>
+            <ol class="route" id="route"></ol>
+          </section>
+        </div>
+
+        <aside class="side" aria-label="Your sentence and result">
+          <div class="inp">
+            <label for="txt">YOUR SENTENCE</label
+            ><textarea id="txt" rows="4" spellcheck="false"></textarea>
+            <div class="pres" id="pres"></div>
+          </div>
+          <section class="final" aria-label="Final tokens">
+            <div class="fh">
+              <strong>Final tokens</strong><span id="fio"></span>
+            </div>
+            <div class="toks" id="fo"></div>
+            <div class="fbtns">
+              <button class="btn copy" type="button" data-l="COPY TOKENS">
+                COPY TOKENS</button
+              ><button class="btn" id="reset" type="button">RESET STEPS</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="find" id="search">
+        <div>
+          <h2>Will a search find it?</h2>
+          <p>
+            Search engines run a query through the same steps as the stored
+            text. Without that, <code>runs</code> never finds
+            <code>RUNNING</code>. Type a few words and compare.
+          </p>
+        </div>
+        <div>
+          <label for="q">SEARCH FOR</label
+          ><input id="q" type="search" autocomplete="off" spellcheck="false" />
+          <div id="fr"></div>
+        </div>
+      </section>
+
+      <section class="cat" id="learn">
+        <div class="sec"><h2>Learn each technique</h2></div>
+        <p>
+          Each card runs one technique on your sentence by itself. Stemming uses
+          the real Porter algorithm. Lemmas, synonyms, spelling, slang,
+          compounds and subwords use small built-in word lists, so real
+          libraries cover far more words.
+        </p>
+        <div class="ctl">
+          <div class="gfs" role="group" aria-label="Show group">
+            <button class="gf" type="button" data-g="all">ALL 34</button
+            ><button class="gf" type="button" data-g="char">CLEAN</button
+            ><button class="gf" type="button" data-g="tok">SPLIT</button
+            ><button class="gf" type="button" data-g="filt">RESHAPE</button>
+          </div>
+          <label class="only"
+            ><input type="checkbox" id="onlyCh" /> Only show techniques that
+            change my sentence</label
+          >
+        </div>
+        <div class="gsec" data-g="char">
+          <div class="gsh">
+            <h3>Clean the raw text</h3>
+            <span>Character filters run before any splitting.</span>
+          </div>
+          <div class="cards" id="c-char"></div>
+        </div>
+        <div class="gsec" data-g="tok">
+          <div class="gsh">
+            <h3>Split it into tokens</h3>
+            <span>The tokenizer decides where one token ends.</span>
+          </div>
+          <div class="cards" id="c-tok"></div>
+        </div>
+        <div class="gsec" data-g="filt">
+          <div class="gsh">
+            <h3>Reshape each token</h3>
+            <span>Token filters change, drop or add tokens.</span>
+          </div>
+          <div class="cards" id="c-filt"></div>
+        </div>
+      </section>
+    </main>
+    <div
+      class="pop"
+      id="pop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="popT"
+      hidden
+    >
+      <div class="ptop">
+        <div class="prow">
+          <span class="tag tan">SCROLL STORY</span>
+          <h2 id="popT">How your sentence becomes tokens</h2>
+          <span class="pct" id="pct"></span
+          ><button
+            class="btn pclose"
+            id="pclose"
+            type="button"
+            aria-label="Close the story"
+          >
+            ✕ CLOSE
+          </button>
+        </div>
+        <div class="prog" id="sprog" aria-hidden="true"></div>
+      </div>
+      <div class="pbody">
+        <ol class="hist" id="hist" aria-live="polite"></ol>
+      </div>
+      <div class="pfoot">
+        <div class="skey" aria-hidden="true">
+          <span>Key</span><span><code class="d-del">the</code> removed</span
+          ><span><code class="d-ins">e</code> changed or added</span
+          ><span><code class="sep">|</code> token border</span>
+        </div>
+        <div class="snav">
+          <span class="pk">Scroll, swipe or use ↑ ↓</span
+          ><button type="button" id="sprev">◀ BACK</button
+          ><button type="button" id="snext">NEXT ▶</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Tokenization Lab · built by
+      <a href="https://poojagarva.dev" target="_blank" rel="noopener noreferrer"
+        >Pooja Garva</a
+      >
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
